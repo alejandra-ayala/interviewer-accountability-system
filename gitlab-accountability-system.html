@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitLab Interviewer Accountability System — Alejandra Ayala</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #F7F6F2;
+  --surface: #FFFFFF;
+  --surface2: #F0EEE9;
+  --border: rgba(0,0,0,0.08);
+  --border-md: rgba(0,0,0,0.12);
+  --text-primary: #1A1916;
+  --text-secondary: #6B6860;
+  --text-tertiary: #9B9890;
+  --green-bg: #EEFAE6;
+  --green-text: #2D6A1F;
+  --green-border: #C3E6B0;
+  --amber-bg: #FEF6E6;
+  --amber-text: #7A4E0D;
+  --amber-border: #F0D090;
+  --red-bg: #FEF0F0;
+  --red-text: #8B2020;
+  --red-border: #F0BABA;
+  --coral-bg: #FEF2EE;
+  --coral-text: #8B3A20;
+  --coral-border: #F5C4B0;
+  --blue-bg: #EEF4FE;
+  --blue-text: #1A4F8B;
+  --blue-border: #BACFF5;
+  --purple-bg: #F2EEFE;
+  --purple-text: #3D2B8B;
+  --purple-border: #CABFF5;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout */
+.app { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+
+/* Header */
+.header { margin-bottom: 32px; }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.header-title { font-size: 22px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.3px; }
+.header-sub { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+.header-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.built-by { font-size: 12px; color: var(--text-tertiary); }
+.built-by a { color: var(--blue-text); text-decoration: none; font-weight: 500; }
+.built-by a:hover { text-decoration: underline; }
+.era-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--radius-xl); padding: 3px; gap: 2px; box-shadow: var(--shadow-sm); }
+.era-btn { font-family: var(--font); font-size: 12px; font-weight: 500; padding: 5px 14px; border-radius: 20px; border: none; cursor: pointer; transition: all 0.18s; background: transparent; color: var(--text-secondary); }
+.era-btn.active { background: var(--text-primary); color: #fff; }
+.era-label { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.era-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+.chip-then { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.chip-now { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+
+/* Breadcrumb */
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; flex-wrap: wrap; min-height: 20px; }
+.bc-link { color: var(--blue-text); cursor: pointer; font-weight: 500; text-decoration: none; }
+.bc-link:hover { text-decoration: underline; }
+.bc-sep { color: var(--text-tertiary); font-size: 11px; }
+.bc-current { color: var(--text-primary); font-weight: 500; }
+
+/* Metrics row */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 28px; }
+.metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: var(--shadow-sm); transition: all 0.2s; }
+.metric-label { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.metric-val { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; line-height: 1; margin-bottom: 4px; }
+.metric-sub { font-size: 11px; color: var(--text-tertiary); }
+.metric-delta { font-size: 11px; font-weight: 500; margin-top: 4px; }
+.c-red { color: #B83030; }
+.c-amber { color: #9A6010; }
+.c-green { color: #2D6A1F; }
+.c-blue { color: var(--blue-text); }
+
+/* Section label */
+.section-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-tertiary); margin-bottom: 12px; }
+
+/* Division grid */
+.div-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 24px; }
+.div-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; cursor: pointer; transition: all 0.18s; box-shadow: var(--shadow-sm); }
+.div-card:hover { border-color: var(--border-md); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.div-card.selected { border-color: #1A4F8B; border-width: 1.5px; background: #FAFCFF; }
+.div-card-name { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.div-card-rate { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; line-height: 1; margin-bottom: 2px; }
+.div-card-sub { font-size: 11px; color: var(--text-tertiary); margin-bottom: 10px; }
+.bar-track { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+.bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; }
+.tag-red { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.tag-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.tag-green { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+.tag-blue { background: var(--blue-bg); color: var(--blue-text); border: 1px solid var(--blue-border); }
+.tag-coral { background: var(--coral-bg); color: var(--coral-text); border: 1px solid var(--coral-border); }
+.tag-purple { background: var(--purple-bg); color: var(--purple-text); border: 1px solid var(--purple-border); }
+
+/* Detail panel */
+.detail-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 16px; overflow: hidden; }
+.detail-panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.detail-panel-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.detail-panel-meta { font-size: 12px; color: var(--text-secondary); }
+
+/* Dept rows */
+.dept-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.12s; gap: 12px; }
+.dept-row:last-child { border-bottom: none; }
+.dept-row:hover { background: #FAFAF8; }
+.dept-name { font-size: 13px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex: 1; }
+.dept-name-sub { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
+.dept-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.dept-stat { text-align: right; }
+.dept-stat-val { font-size: 15px; font-weight: 600; display: block; }
+.dept-stat-label { font-size: 10px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
+.open-req-flag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 20px; background: var(--coral-bg); color: var(--coral-text); border: 1px solid var(--coral-border); }
+
+/* Interviewer rows */
+.iv-section { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.iv-section:last-child { border-bottom: none; }
+.iv-team-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-tertiary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.iv-team-rate { font-size: 11px; font-weight: 400; color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
+.iv-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.iv-row:last-child { border-bottom: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; font-family: var(--mono); }
+.av-red { background: var(--red-bg); color: var(--red-text); }
+.av-amber { background: var(--amber-bg); color: var(--amber-text); }
+.av-green { background: var(--green-bg); color: var(--green-text); }
+.iv-info { flex: 1; min-width: 0; }
+.iv-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.iv-role { font-size: 11px; color: var(--text-secondary); }
+.iv-recruiter { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.iv-stats { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.iv-stat { text-align: right; }
+.iv-stat-val { font-size: 13px; font-weight: 600; display: block; }
+.iv-stat-label { font-size: 10px; color: var(--text-tertiary); }
+.health-badge { font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; }
+.hb-critical { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+.hb-watch { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.hb-good { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+.no-flag { font-size: 12px; color: var(--text-tertiary); font-style: italic; padding: 8px 0; }
+
+/* Insight boxes */
+.insight-box { border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px; }
+.insight-ai { background: var(--blue-bg); border: 1px solid var(--blue-border); }
+.insight-warn { background: var(--amber-bg); border: 1px solid var(--amber-border); }
+.insight-alert { background: var(--coral-bg); border: 1px solid var(--coral-border); }
+.insight-good { background: var(--green-bg); border: 1px solid var(--green-border); }
+.insight-purple { background: var(--purple-bg); border: 1px solid var(--purple-border); }
+.insight-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.insight-content { flex: 1; }
+.insight-title { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.insight-ai .insight-title { color: var(--blue-text); }
+.insight-warn .insight-title { color: var(--amber-text); }
+.insight-alert .insight-title { color: var(--coral-text); }
+.insight-good .insight-title { color: var(--green-text); }
+.insight-purple .insight-title { color: var(--purple-text); }
+.insight-body { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+/* Stakeholder briefing */
+.briefing-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 16px; }
+.briefing-header { background: var(--text-primary); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.briefing-title { font-size: 13px; font-weight: 600; }
+.briefing-meta { font-size: 11px; opacity: 0.65; }
+.briefing-body { padding: 18px 20px; }
+.briefing-person { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.briefing-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); font-family: var(--mono); }
+.briefing-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.briefing-role { font-size: 11px; color: var(--text-secondary); }
+.talking-point { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.talking-point:last-child { border-bottom: none; }
+.tp-num { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text-tertiary); flex-shrink: 0; padding-top: 2px; min-width: 18px; }
+.tp-text { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.tp-text strong { color: var(--text-primary); font-weight: 500; }
+
+/* Recognition section */
+.recognition-panel { background: linear-gradient(135deg, #FEFDF8 0%, #F8FBF5 100%); border: 1px solid var(--green-border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+.recognition-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.recognition-title { font-size: 14px; font-weight: 600; color: var(--green-text); }
+.recognition-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+.recognition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.recognition-card { background: var(--surface); border: 1px solid var(--green-border); border-radius: var(--radius-md); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+.star-badge { width: 38px; height: 38px; border-radius: 50%; background: var(--green-bg); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.rec-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.rec-role { font-size: 11px; color: var(--text-secondary); }
+.rec-stats { font-size: 11px; color: var(--green-text); font-weight: 500; margin-top: 3px; }
+
+/* Action buttons */
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.action-btn { font-family: var(--font); font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-md); background: var(--surface); color: var(--text-primary); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+.action-btn:hover { background: var(--surface2); border-color: var(--text-tertiary); }
+.action-btn.primary { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+.action-btn.primary:hover { opacity: 0.88; }
+
+/* Recruiter ghost alert */
+.ghost-alert { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius-md); padding: 12px 16px; margin-top: 10px; }
+.ghost-alert-title { font-size: 12px; font-weight: 600; color: var(--red-text); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.ghost-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 0; font-size: 12px; border-bottom: 1px solid var(--red-border); }
+.ghost-row:last-child { border-bottom: none; }
+.ghost-name { color: var(--red-text); font-weight: 500; }
+.ghost-detail { color: var(--text-secondary); }
+
+/* Briefing modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius-xl); max-width: 580px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
+.modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.modal-close { font-family: var(--font); font-size: 20px; background: none; border: none; color: var(--text-tertiary); cursor: pointer; line-height: 1; padding: 0 4px; }
+.modal-close:hover { color: var(--text-primary); }
+.modal-body { padding: 20px 24px 24px; }
+.modal-section { margin-bottom: 18px; }
+.modal-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-tertiary); margin-bottom: 8px; }
+.modal-tp { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.modal-tp:last-child { border-bottom: none; }
+.modal-tp-num { font-family: var(--mono); font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; padding-top: 2px; min-width: 20px; }
+
+/* Fade in */
+.fade-in { animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Responsive */
+@media (max-width: 680px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .iv-stats { gap: 10px; }
+  .recognition-grid { grid-template-columns: 1fr; }
+  .dept-right { gap: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-title">GitLab — Interviewer Accountability System</div>
+        <div class="header-sub">A real operational problem solved manually in 2021. Rebuilt with automation and AI in 2026.</div>
+      </div>
+      <div class="header-meta">
+        <div class="built-by">Built by <a href="https://www.linkedin.com/in/alejandra-ayala1/" target="_blank">Alejandra Ayala</a></div>
+        <div class="era-toggle">
+          <button class="era-btn active" onclick="setEra('2021')">2021 — Manual</button>
+          <button class="era-btn" onclick="setEra('2026')">2026 — Automated</button>
+        </div>
+      </div>
+    </div>
+    <div class="era-label">
+      <span class="era-chip chip-then" id="chip-then">&#9632; Monthly pivot table, built by hand, no real-time visibility</span>
+      <span class="era-chip chip-now" id="chip-now" style="display:none">&#9632; Real-time, AI-flagged, stakeholder briefings auto-generated</span>
+    </div>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="bc-current">Company overview</span>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics" id="metrics-row">
+    <div class="metric-card">
+      <div class="metric-label">Company decline rate</div>
+      <div class="metric-val c-red" id="m-decline">30%</div>
+      <div class="metric-sub" id="m-decline-sub">Target: below 8%</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Flagged interviewers</div>
+      <div class="metric-val c-red" id="m-flagged">9</div>
+      <div class="metric-sub">3+ declines this month</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Candidate NPS</div>
+      <div class="metric-val c-amber" id="m-nps">22</div>
+      <div class="metric-sub">Benchmark: 37</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Avg reschedule delay</div>
+      <div class="metric-val c-red" id="m-delay">13 days</div>
+      <div class="metric-sub">Benchmark: under 5 days</div>
+    </div>
+  </div>
+
+  <!-- Main content area -->
+  <div id="main-area">
+    <div class="section-label">Decline rate by division — click any division to drill down</div>
+    <div class="div-grid" id="div-grid"></div>
+    <div id="recognition-area"></div>
+  </div>
+
+  <!-- Detail area -->
+  <div id="detail-area" class="fade-in"></div>
+
+</div>
+
+<!-- Stakeholder briefing modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Stakeholder Briefing</div>
+      <button class="modal-close" onclick="closeModalDirect()">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const era = { current: '2021' };
+
+const divisions = [
+  {
+    id: 'rnd', label: 'R&D', rate2021: 34, rate2026: 8,
+    flagged: 4, nps: 18, topIssue: 'Infrastructure Engineering — #1 decline violator company-wide',
+    stakeholder: { initials: 'PR', name: 'Priya S.', role: 'Director, R&D Recruiting' },
+    depts: [
+      {
+        id: 'infra', name: 'Infrastructure Engineering', rate: 42, flagged: 3,
+        openReqs: 3, openReqDays: 74,
+        recruiter: 'Priya S.',
+        teams: [
+          {
+            name: 'Platform Infrastructure', rate: '48%',
+            interviewers: [
+              { initials:'DW', name:'Derek W.', role:'Staff Engineer', declines:8, reschedules:5, scorecard:'44%', health:'critical', ghosted:true },
+              { initials:'KM', name:'Kavya M.', role:'Engineering Manager', declines:5, reschedules:3, scorecard:'61%', health:'critical', ghosted:false },
+            ]
+          },
+          {
+            name: 'Site Reliability', rate: '35%',
+            interviewers: [
+              { initials:'BL', name:'Ben L.', role:'Sr. SRE', declines:4, reschedules:2, scorecard:'70%', health:'watch', ghosted:false },
+            ]
+          }
+        ],
+        briefing: [
+          { text: '<strong>Infrastructure Engineering has the highest decline rate in the company at 42%</strong> — 3 interviewers flagged with 4+ declines each this month.' },
+          { text: '3 open reqs have been open 74+ days. The decline rate and the time-to-fill are directly correlated. This is the primary reason the division cannot close technical headcount.' },
+          { text: 'Derek W. and Kavya M. have been formally flagged as critical. Recommend the VP of Engineering be briefed before the next business review.' },
+          { text: 'Recruiter: Priya S. — two candidates went without status update for 10+ days after interviewer no-show. Candidate ghosting protocol needs reinforcement.' },
+          { text: 'Recommended ask of VP: mandate interviewer participation as a performance expectation in Workday for all people leaders in Infrastructure.' },
+        ]
+      },
+      {
+        id: 'backend', name: 'Backend Engineering', rate: 26, flagged: 1,
+        openReqs: 1, openReqDays: 61,
+        recruiter: 'Priya S.',
+        teams: [
+          {
+            name: 'Core Backend', rate: '28%',
+            interviewers: [
+              { initials:'SC', name:'Sara C.', role:'Engineering Manager', declines:3, reschedules:2, scorecard:'76%', health:'watch', ghosted:false },
+            ]
+          },
+          { name: 'API Platform', rate: '18%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Backend Engineering decline rate at 26%</strong> — above threshold but trending down from 31% last month.' },
+          { text: '1 open req at 61 days. Sara C. is flagged for monitoring — 3 declines this month with 2 reschedules. Not yet critical but needs proactive outreach.' },
+          { text: 'Recommend Sara C.\'s manager be looped in for a coaching conversation before the next calibration.' },
+        ]
+      },
+      {
+        id: 'data', name: 'Data Engineering', rate: 11, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Priya S.',
+        teams: [
+          { name: 'Data Engineering', rate: '11%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Data Engineering is in good standing</strong> — 11% decline rate, no flagged interviewers, no open reqs beyond 60 days.' },
+          { text: 'This team can serve as a model for interviewer behavior in your next R&D all-hands.' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'product', label: 'Product', rate2021: 28, rate2026: 6,
+    flagged: 3, nps: 26, topIssue: 'Platform PM team — 2 critical interviewers',
+    stakeholder: { initials: 'MJ', name: 'Marcus T.', role: 'Director, Product Recruiting' },
+    depts: [
+      {
+        id: 'pm', name: 'Product Management', rate: 32, flagged: 2,
+        openReqs: 2, openReqDays: 68,
+        recruiter: 'Marcus T.',
+        teams: [
+          {
+            name: 'Platform PM', rate: '38%',
+            interviewers: [
+              { initials:'JR', name:'James R.', role:'Sr. Product Manager', declines:6, reschedules:3, scorecard:'52%', health:'critical', ghosted:true },
+              { initials:'ML', name:'Mia L.', role:'Product Manager', declines:4, reschedules:2, scorecard:'68%', health:'watch', ghosted:false },
+            ]
+          },
+          {
+            name: 'Growth PM', rate: '24%',
+            interviewers: [
+              { initials:'TK', name:'Tom K.', role:'Director of Product', declines:3, reschedules:1, scorecard:'80%', health:'watch', ghosted:false },
+            ]
+          }
+        ],
+        briefing: [
+          { text: '<strong>Product Management decline rate at 32%</strong> — 2 flagged interviewers, 2 open reqs at 68+ days.' },
+          { text: 'James R. is critical: 6 declines, 3 reschedules, and a candidate reported no follow-up after a no-show. Recruiter Marcus T. to prioritize this candidate for personal outreach immediately.' },
+          { text: 'Recommend VP of Product be briefed with this data before their next 1:1 with Marcus.' },
+        ]
+      },
+      {
+        id: 'design', name: 'Design', rate: 19, flagged: 1,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Marcus T.',
+        teams: [
+          {
+            name: 'UX', rate: '22%',
+            interviewers: [
+              { initials:'AR', name:'Aria R.', role:'UX Lead', declines:4, reschedules:2, scorecard:'63%', health:'watch', ghosted:false },
+            ]
+          },
+          { name: 'Brand', rate: '12%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Design at 19%</strong> — one flagged interviewer in UX. No open reqs beyond 60 days.' },
+          { text: 'Aria R. is in watch status. Recommend a proactive check-in from the Design hiring manager before this escalates.' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'sales', label: 'Sales', rate2021: 22, rate2026: 9,
+    flagged: 2, nps: 20, topIssue: 'High volume, low offer conversion — survey signals require leadership attention',
+    stakeholder: { initials: 'JL', name: 'Jordan L.', role: 'Director, Sales Recruiting' },
+    salesAlert: true,
+    depts: [
+      {
+        id: 'ae', name: 'Account Executives', rate: 24, flagged: 2,
+        openReqs: 1, openReqDays: 65,
+        recruiter: 'Jordan L.',
+        teams: [
+          {
+            name: 'Enterprise AE', rate: '28%',
+            interviewers: [
+              { initials:'BP', name:'Brian P.', role:'Sr. Account Executive', declines:4, reschedules:3, scorecard:'67%', health:'watch', ghosted:true },
+              { initials:'CW', name:'Chris W.', role:'Sales Director', declines:3, reschedules:2, scorecard:'72%', health:'watch', ghosted:false },
+            ]
+          },
+          { name: 'Mid-Market AE', rate: '14%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Account Executives: high volume, low offer conversion at 61% vs. 82% company benchmark.</strong> This is not primarily a decline issue — it is a process and debrief quality issue.' },
+          { text: 'Candidate survey data has flagged patterns that require a confidential conversation at the leadership level. Jordan L. to schedule a dedicated sync with the VP of Sales and HR before the next business review.' },
+          { text: 'Recruiter Jordan L. to reinforce no-ghosting protocol immediately — Brian P.\'s no-show resulted in a candidate receiving no follow-up for 9 days.' },
+          { text: 'Recommended action: recruiter coaching session focused on debrief facilitation, bias awareness, and candidate communication standards.' },
+        ]
+      },
+      {
+        id: 'se', name: 'Sales Engineering', rate: 12, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Jordan L.',
+        teams: [
+          { name: 'Solutions Engineering', rate: '12%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Sales Engineering in good standing</strong> — 12% decline rate, no flagged interviewers.' },
+          { text: 'This team\'s structured interview process can serve as a model for the broader Sales org.' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'marketing', label: 'Marketing', rate2021: 9, rate2026: 4,
+    flagged: 0, nps: 54, topIssue: 'Top CX performer company-wide — model for other divisions',
+    stakeholder: { initials: 'TN', name: 'Tara N.', role: 'Recruiting Manager, Marketing' },
+    marketingTop: true,
+    depts: [
+      {
+        id: 'demand', name: 'Demand Generation', rate: 10, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Tara N.',
+        teams: [
+          { name: 'Paid & Performance', rate: '10%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Demand Generation is a model team</strong> — 10% decline rate, candidate NPS of 54, no flagged interviewers.' },
+          { text: 'Recommend the VP of Marketing be recognized in the next all-hands for their team\'s commitment to the hiring process.' },
+          { text: 'This team\'s interviewer preparation practices should be documented and shared as a template across divisions.' },
+        ]
+      },
+      {
+        id: 'content', name: 'Content & Brand', rate: 7, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Tara N.',
+        teams: [
+          { name: 'Content', rate: '7%', interviewers: [] }
+        ],
+        briefing: [
+          { text: '<strong>Content & Brand: best decline rate in the company at 7%</strong>. Zero reschedules logged this month.' },
+          { text: 'Candidate feedback highlighted interviewer preparedness and timely communication as standout positives.' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'gna', label: 'G&A', rate2021: 8, rate2026: 3,
+    flagged: 0, nps: 44, topIssue: 'In good standing across all departments',
+    stakeholder: { initials: 'TN', name: 'Tara N.', role: 'Recruiting Manager, G&A' },
+    depts: [
+      {
+        id: 'finance', name: 'Finance', rate: 9, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Tara N.',
+        teams: [ { name: 'FP&A', rate: '9%', interviewers: [] } ],
+        briefing: [ { text: '<strong>Finance in good standing</strong> — 9% decline rate, no flags.' } ]
+      },
+      {
+        id: 'people', name: 'People & HR', rate: 5, flagged: 0,
+        openReqs: 0, openReqDays: 0,
+        recruiter: 'Tara N.',
+        teams: [ { name: 'HR & Recruiting', rate: '5%', interviewers: [] } ],
+        briefing: [ { text: '<strong>People & HR: lowest decline rate company-wide at 5%</strong>. Zero flags, zero reschedules.' } ]
+      }
+    ]
+  }
+];
+
+const recognition = [
+  { initials:'EK', name:'Elena K.', role:'Sr. Designer, Marketing', stats:'0 declines · 100% scorecard rate · NPS 91' },
+  { initials:'RM', name:'Raj M.', role:'Data Engineer, R&D', stats:'0 declines · 98% scorecard rate · NPS 88' },
+];
+
+let currentDiv = null;
+let currentDept = null;
+
+function rateColor(n){ return n>=25?'c-red':n>=12?'c-amber':'c-green'; }
+function tagClass(n){ return n>=25?'tag-red':n>=12?'tag-amber':'tag-green'; }
+function hbClass(h){ return h==='critical'?'hb-critical':h==='watch'?'hb-watch':'hb-good'; }
+function avClass(h){ return h==='critical'?'av-red':h==='watch'?'av-amber':'av-green'; }
+
+function setEra(e){
+  era.current = e;
+  document.querySelectorAll('.era-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.era-btn').forEach(b=>{ if(b.textContent.startsWith(e)) b.classList.add('active'); });
+  document.getElementById('chip-then').style.display = e==='2021'?'':'none';
+  document.getElementById('chip-now').style.display = e==='2026'?'':'none';
+  const decline = e==='2026'?'4%':'30%';
+  const declineClass = e==='2026'?'c-green':'c-red';
+  const nps = e==='2026'?'61':'22';
+  const npsClass = e==='2026'?'c-green':'c-amber';
+  const delay = e==='2026'?'3.7 hrs':'13 days';
+  const delayClass = e==='2026'?'c-green':'c-red';
+  const flagged = e==='2026'?'0':'9';
+  document.getElementById('m-decline').textContent = decline;
+  document.getElementById('m-decline').className = 'metric-val '+declineClass;
+  document.getElementById('m-decline-sub').textContent = e==='2026'?'Achieved target. Down from 30%.':'Target: below 8%';
+  document.getElementById('m-nps').textContent = nps;
+  document.getElementById('m-nps').className = 'metric-val '+npsClass;
+  document.getElementById('m-delay').textContent = delay;
+  document.getElementById('m-delay').className = 'metric-val '+delayClass;
+  document.getElementById('m-flagged').textContent = flagged;
+  document.getElementById('m-flagged').className = 'metric-val '+(e==='2026'?'c-green':'c-red');
+  if(currentDiv) drillDiv(currentDiv.id);
+  else renderDivGrid();
+}
+
+function renderDivGrid(){
+  const grid = document.getElementById('div-grid');
+  grid.innerHTML = divisions.map(div=>{
+    const rate = era.current==='2026'?div.rate2026:div.rate2021;
+    const barColor = rate>=25?'#D85A30':rate>=12?'#BA7517':'#639922';
+    let extra = '';
+    if(div.marketingTop) extra = '<div class="tag tag-green" style="margin-top:6px">&#9733; Top CX division</div>';
+    else if(div.salesAlert) extra = '<div class="tag tag-coral" style="margin-top:6px">&#9888; Survey signal — see briefing</div>';
+    else if(div.flagged>0) extra = '<div class="tag '+tagClass(rate)+'" style="margin-top:6px">'+div.flagged+' flagged</div>';
+    else extra = '<div class="tag tag-green" style="margin-top:6px">All clear</div>';
+    return `<div class="div-card" id="dc-${div.id}" onclick="drillDiv('${div.id}')">
+      <div class="div-card-name">${div.label} <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="div-card-rate ${rateColor(rate)}">${rate}%</div>
+      <div class="div-card-sub">decline rate</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(rate,50)*2}%;background:${barColor}"></div></div>
+      ${extra}
+    </div>`;
+  }).join('');
+  renderRecognition();
+}
+
+function renderRecognition(){
+  const area = document.getElementById('recognition-area');
+  area.innerHTML = `<div class="recognition-panel" style="margin-top:24px">
+    <div class="recognition-header">
+      <div>
+        <div class="recognition-title">&#9733; Top interviewers this quarter</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">Recognized for zero declines, high scorecard completion, and exceptional candidate experience. Highlighted to senior leadership quarterly.</div>
+      </div>
+    </div>
+    <div class="recognition-grid">
+      ${recognition.map(r=>`<div class="recognition-card">
+        <div class="star-badge">&#9733;</div>
+        <div>
+          <div class="rec-name">${r.name}</div>
+          <div class="rec-role">${r.role}</div>
+          <div class="rec-stats">${r.stats}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function drillDiv(divId){
+  currentDiv = divisions.find(d=>d.id===divId);
+  currentDept = null;
+  document.getElementById('div-grid').style.display='grid';
+  document.querySelectorAll('.div-card').forEach(c=>c.classList.remove('selected'));
+  const dc = document.getElementById('dc-'+divId);
+  if(dc) dc.classList.add('selected');
+  updateBreadcrumb();
+  const div = currentDiv;
+  const rate = era.current==='2026'?div.rate2026:div.rate2021;
+  let html = '';
+
+  if(div.salesAlert && era.current==='2021'){
+    html += `<div class="insight-box insight-alert">
+      <span class="insight-icon">&#9888;</span>
+      <div class="insight-content">
+        <div class="insight-title">Survey signal — confidential</div>
+        <div class="insight-body">Candidate survey analysis has surfaced patterns in Sales requiring a leadership conversation and recruiter coaching. High interview volume with lower-than-expected offer conversion (61% vs. 82% benchmark). This is not primarily a scheduling problem. Recruiters need support in debrief facilitation and candidate communication. Talking points prepared for Director of Sales Recruiting.</div>
+      </div>
+    </div>`;
+  }
+  if(div.marketingTop){
+    html += `<div class="insight-box insight-good">
+      <span class="insight-icon">&#9733;</span>
+      <div class="insight-content">
+        <div class="insight-title">Top CX division company-wide</div>
+        <div class="insight-body">Marketing has the best candidate experience scores across all divisions — NPS of 54 vs. company average of 22. Interviewer preparedness and timely communication cited most often in survey feedback. This team's practices are being documented as a model for other divisions.</div>
+      </div>
+    </div>`;
+  }
+  if(era.current==='2026'){
+    html += `<div class="insight-box insight-ai">
+      <span class="insight-icon">&#9670;</span>
+      <div class="insight-content">
+        <div class="insight-title">AI system — ${div.label} division</div>
+        <div class="insight-body">Decline rate improved from ${div.rate2021}% to ${div.rate2026}% since accountability system launched. Interviewer health scores updated in real time. Stakeholder briefing auto-generated for ${div.stakeholder.name} and ready to send before their next business sync.</div>
+      </div>
+    </div>`;
+  }
+
+  html += `<div class="detail-panel">
+    <div class="detail-panel-header">
+      <div class="detail-panel-title">${div.label} — department breakdown</div>
+      <div class="detail-panel-meta">${rate}% division decline rate · ${div.flagged} flagged interviewers · NPS ${div.nps}</div>
+    </div>`;
+  div.depts.forEach(dept=>{
+    const openFlag = dept.openReqs>0?`<span class="open-req-flag">&#9654; ${dept.openReqs} req${dept.openReqs>1?'s':''} open ${dept.openReqDays}+ days</span>`:'';
+    html += `<div class="dept-row" onclick="drillDept('${divId}','${dept.id}')">
+      <div class="dept-name">${dept.name} ${openFlag}</div>
+      <div class="dept-right">
+        <div class="dept-stat">
+          <span class="dept-stat-val ${rateColor(dept.rate)}">${dept.rate}%</span>
+          <span class="dept-stat-label">decline rate</span>
+        </div>
+        <div class="tag ${dept.flagged>0?(dept.flagged>2?'tag-red':'tag-amber'):'tag-green'}">${dept.flagged>0?dept.flagged+' flagged':'All clear'}</div>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += `<div class="action-row">
+    <button class="action-btn primary" onclick="openBriefing('${divId}','all')">Generate stakeholder briefing for ${div.stakeholder.name}</button>
+  </div>`;
+  document.getElementById('detail-area').innerHTML = html;
+  document.getElementById('recognition-area').innerHTML='';
+}
+
+function drillDept(divId, deptId){
+  currentDiv = divisions.find(d=>d.id===divId);
+  const dept = currentDiv.depts.find(d=>d.id===deptId);
+  currentDept = dept;
+  updateBreadcrumb();
+  let html = '';
+
+  if(dept.openReqs>0){
+    html += `<div class="insight-box insight-warn">
+      <span class="insight-icon">&#9658;</span>
+      <div class="insight-content">
+        <div class="insight-title">Open req alert — leadership talking point</div>
+        <div class="insight-body">${dept.openReqs} req${dept.openReqs>1?'s are':' is'} open ${dept.openReqDays}+ days in ${dept.name}. Decline rate correlation confirmed. Recommend raising this in the next VP sync as a direct pipeline risk. Suggested language: "We cannot compete for this talent at our current scheduling speed and interviewer reliability."</div>
+      </div>
+    </div>`;
+  }
+
+  const ghosted = dept.teams.flatMap(t=>t.interviewers).filter(iv=>iv.ghosted);
+  if(ghosted.length>0){
+    html += `<div class="ghost-alert">
+      <div class="ghost-alert-title">&#9888; Recruiter follow-up gap — candidate ghosting detected</div>
+      ${ghosted.map(iv=>`<div class="ghost-row"><span class="ghost-name">${iv.name}'s req</span><span class="ghost-detail">Recruiter ${dept.recruiter} — no candidate follow-up after no-show. Protocol: contact within 2 hrs.</span></div>`).join('')}
+    </div>`;
+  }
+
+  if(era.current==='2026'){
+    html += `<div class="insight-box insight-ai" style="margin-top:12px">
+      <span class="insight-icon">&#9670;</span>
+      <div class="insight-content">
+        <div class="insight-title">Automated action triggered</div>
+        <div class="insight-body">Make.com scenario fired: Slack alert sent to ${dept.recruiter} (RC on req). Health scores recalculated. Leadership summary queued for Friday report. Interviewer coaching nudge sent to hiring manager. No manual intervention required.</div>
+      </div>
+    </div>`;
+  }
+
+  html += `<div class="detail-panel">
+    <div class="detail-panel-header">
+      <div class="detail-panel-title">${dept.name} — team and interviewer breakdown</div>
+      <div class="detail-panel-meta">Recruiter: ${dept.recruiter}</div>
+    </div>`;
+  dept.teams.forEach(team=>{
+    html += `<div class="iv-section">
+      <div class="iv-team-label">${team.name} <span class="iv-team-rate">${team.rate} decline rate</span></div>`;
+    if(team.interviewers.length===0){
+      html += `<div class="no-flag">No flagged interviewers this month</div>`;
+    } else {
+      team.interviewers.forEach(iv=>{
+        html += `<div class="iv-row">
+          <div class="avatar ${avClass(iv.health)}">${iv.initials}</div>
+          <div class="iv-info">
+            <div class="iv-name">${iv.name}</div>
+            <div class="iv-role">${iv.role}</div>
+            ${iv.ghosted?'<div class="iv-recruiter" style="color:#B83030">&#9888; Candidate not followed up after no-show</div>':''}
+          </div>
+          <div class="iv-stats">
+            <div class="iv-stat"><span class="iv-stat-val c-red">${iv.declines}</span><span class="iv-stat-label">declines</span></div>
+            <div class="iv-stat"><span class="iv-stat-val c-amber">${iv.reschedules}</span><span class="iv-stat-label">reschedules</span></div>
+            <div class="iv-stat"><span class="iv-stat-val">${iv.scorecard}</span><span class="iv-stat-label">scorecard</span></div>
+            <span class="health-badge ${hbClass(iv.health)}">${iv.health==='critical'?'Critical':iv.health==='watch'?'Monitor':'Healthy'}</span>
+          </div>
+        </div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  html += `</div>`;
+  html += `<div class="action-row">
+    <button class="action-btn primary" onclick="openBriefing('${divId}','${deptId}')">Generate stakeholder briefing</button>
+    <button class="action-btn" onclick="drillDiv('${divId}')">Back to ${currentDiv.label}</button>
+  </div>`;
+  document.getElementById('detail-area').innerHTML = html;
+}
+
+function openBriefing(divId, deptId){
+  const div = divisions.find(d=>d.id===divId);
+  let points = [];
+  let deptLabel = div.label+' division';
+  if(deptId==='all'){
+    div.depts.forEach(d=>{ points = points.concat(d.briefing); });
+  } else {
+    const dept = div.depts.find(d=>d.id===deptId);
+    points = dept.briefing;
+    deptLabel = dept.name;
+  }
+  document.getElementById('modal-title').textContent = 'Stakeholder Briefing — '+deptLabel;
+  let body = `<div class="modal-section">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text-secondary);font-family:var(--mono)">${div.stakeholder.initials}</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary)">${div.stakeholder.name}</div>
+        <div style="font-size:11px;color:var(--text-secondary)">${div.stakeholder.role}</div>
+      </div>
+      <div style="margin-left:auto"><span class="tag tag-blue">Auto-generated ${era.current==='2026'?'in real time':'monthly'}</span></div>
+    </div>
+    <div class="modal-section-title">Talking points for your next business sync</div>`;
+  points.forEach((p,i)=>{
+    body += `<div class="modal-tp"><span class="modal-tp-num">${String(i+1).padStart(2,'0')}</span><div>${p.text}</div></div>`;
+  });
+  body += `</div>
+  <div style="background:var(--surface2);border-radius:var(--radius-md);padding:12px 14px;font-size:12px;color:var(--text-secondary)">
+    ${era.current==='2026'?'This briefing was auto-generated by the accountability system and delivered to '+div.stakeholder.name+' 24 hours before their scheduled stakeholder sync. No manual prep required.':'In 2021, this briefing was built manually from monthly pivot table analysis. In 2026, it generates automatically in real time.'}
+  </div>`;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal')) closeModalDirect();
+}
+function closeModalDirect(){
+  document.getElementById('modal').classList.remove('open');
+}
+
+function updateBreadcrumb(){
+  const bc = document.getElementById('breadcrumb');
+  let html = `<span class="bc-link" onclick="resetAll()">Company overview</span>`;
+  if(currentDiv){
+    html += `<span class="bc-sep">›</span>`;
+    if(currentDept) html += `<span class="bc-link" onclick="drillDiv('${currentDiv.id}')">${currentDiv.label}</span>`;
+    else html += `<span class="bc-current">${currentDiv.label}</span>`;
+  }
+  if(currentDept){
+    html += `<span class="bc-sep">›</span><span class="bc-current">${currentDept.name}</span>`;
+  }
+  bc.innerHTML = html;
+}
+
+function resetAll(){
+  currentDiv=null; currentDept=null;
+  document.getElementById('div-grid').style.display='grid';
+  document.getElementById('detail-area').innerHTML='';
+  document.querySelectorAll('.div-card').forEach(c=>c.classList.remove('selected'));
+  updateBreadcrumb();
+  renderRecognition();
+}
+
+renderDivGrid();
+updateBreadcrumb();
+</script>
+</body>
+</html>
