@@ -234,6 +234,36 @@ body {
 .modal-tp:last-child { border-bottom: none; }
 .modal-tp-num { font-family: var(--mono); font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; padding-top: 2px; min-width: 20px; }
 
+
+.month-bar { display:flex; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+.month-bar-label { font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-tertiary); white-space:nowrap; }
+.month-btns { display:flex; gap:4px; flex-wrap:wrap; }
+.month-btn { font-family:var(--font); font-size:11px; font-weight:500; padding:4px 12px; border-radius:20px; border:1px solid var(--border-md); background:var(--surface); color:var(--text-secondary); cursor:pointer; transition:all 0.15s; }
+.month-btn:hover { background:var(--surface2); }
+.month-btn.active { background:var(--text-primary); color:#fff; border-color:var(--text-primary); }
+.month-btn.m-jan { --mc:#F4A0B8; } .month-btn.m-feb { --mc:#F5B87A; } .month-btn.m-mar { --mc:#F5D87A; }
+.month-btn.m-apr { --mc:#86D88A; } .month-btn.m-may { --mc:#7AB4F5; } .month-btn.m-jun { --mc:#A07AF5; }
+.month-btn.active.m-jan { background:#B8456A; border-color:#B8456A; }
+.month-btn.active.m-feb { background:#C07020; border-color:#C07020; }
+.month-btn.active.m-mar { background:#9A8010; border-color:#9A8010; }
+.month-btn.active.m-apr { background:#2D6A1F; border-color:#2D6A1F; }
+.month-btn.active.m-may { background:#1A4F8B; border-color:#1A4F8B; }
+.month-btn.active.m-jun { background:#4B2D8B; border-color:#4B2D8B; }
+.trend-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px 20px; margin-bottom:24px; box-shadow:var(--shadow-sm); }
+.trend-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:8px; }
+.trend-title { font-size:13px; font-weight:600; color:var(--text-primary); }
+.trend-sub { font-size:11px; color:var(--text-tertiary); }
+.trend-chart { position:relative; height:80px; display:flex; align-items:flex-end; gap:6px; padding-bottom:20px; }
+.trend-col { display:flex; flex-direction:column; align-items:center; flex:1; gap:4px; }
+.trend-bar-wrap { width:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:60px; }
+.trend-bar { width:80%; border-radius:4px 4px 0 0; transition:all 0.3s ease; position:relative; min-height:4px; }
+.trend-bar.current { outline:2px solid var(--text-primary); outline-offset:2px; }
+.trend-val { font-size:10px; font-weight:600; color:var(--text-primary); margin-bottom:2px; }
+.trend-month { font-size:9px; color:var(--text-tertiary); text-align:center; position:absolute; bottom:0; white-space:nowrap; }
+.trend-legend { display:flex; gap:16px; margin-top:8px; flex-wrap:wrap; }
+.trend-legend-item { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-secondary); }
+.trend-dot { width:8px; height:8px; border-radius:2px; }
+
 /* Fade in */
 .fade-in { animation: fadeIn 0.25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -269,6 +299,37 @@ body {
       <span class="era-chip chip-then" id="chip-then">&#9632; Monthly pivot table, built by hand, no real-time visibility</span>
       <span class="era-chip chip-now" id="chip-now" style="display:none">&#9632; Real-time, AI-flagged, stakeholder briefings auto-generated</span>
     </div>
+  </div>
+
+
+  <!-- Month selector -->
+  <div class="month-bar">
+    <span class="month-bar-label">Month</span>
+    <div class="month-btns">
+      <button class="month-btn m-jan active" onclick="setMonth('January')">Jan</button>
+      <button class="month-btn m-feb" onclick="setMonth('February')">Feb</button>
+      <button class="month-btn m-mar" onclick="setMonth('March')">Mar</button>
+      <button class="month-btn m-apr" onclick="setMonth('April')">Apr</button>
+      <button class="month-btn m-may" onclick="setMonth('May')">May</button>
+      <button class="month-btn m-jun" onclick="setMonth('June')">Jun</button>
+    </div>
+    <span style="font-size:11px;color:var(--text-tertiary);">January = crisis month (30%) · June = target achieved (4%)</span>
+  </div>
+
+  <!-- Trend chart -->
+  <div class="trend-panel" id="trend-panel">
+    <div class="trend-header">
+      <div>
+        <div class="trend-title">Company decline rate — 6-month arc</div>
+        <div class="trend-sub">30% to 4% in 6 months · Click any bar to jump to that month</div>
+      </div>
+      <div class="trend-legend">
+        <div class="trend-legend-item"><div class="trend-dot" style="background:#D85A30"></div>Crisis (20%+)</div>
+        <div class="trend-legend-item"><div class="trend-dot" style="background:#BA7517"></div>Improving (10-20%)</div>
+        <div class="trend-legend-item"><div class="trend-dot" style="background:#639922"></div>Target (&lt;10%)</div>
+      </div>
+    </div>
+    <div class="trend-chart" id="trend-chart"></div>
   </div>
 
   <!-- Breadcrumb -->
@@ -581,7 +642,9 @@ function setEra(e){
 function renderDivGrid(){
   const grid = document.getElementById('div-grid');
   grid.innerHTML = divisions.map(div=>{
-    const rate = era.current==='2026'?div.rate2026:div.rate2021;
+    const divKey = div.id;
+    const monthRates = { product: monthData[currentMonth].divRates.product, rnd: monthData[currentMonth].divRates.rnd, sales: monthData[currentMonth].divRates.sales, marketing: monthData[currentMonth].divRates.marketing, gna: monthData[currentMonth].divRates.gna };
+    const rate = era.current==='2026'?div.rate2026:(monthRates[divKey]||div.rate2021);
     const barColor = rate>=25?'#D85A30':rate>=12?'#BA7517':'#639922';
     let extra = '';
     if(div.marketingTop) extra = '<div class="tag tag-green" style="margin-top:6px">&#9733; Top CX division</div>';
@@ -630,7 +693,9 @@ function drillDiv(divId){
   if(dc) dc.classList.add('selected');
   updateBreadcrumb();
   const div = currentDiv;
-  const rate = era.current==='2026'?div.rate2026:div.rate2021;
+  const divKey = div.id;
+    const monthRates = { product: monthData[currentMonth].divRates.product, rnd: monthData[currentMonth].divRates.rnd, sales: monthData[currentMonth].divRates.sales, marketing: monthData[currentMonth].divRates.marketing, gna: monthData[currentMonth].divRates.gna };
+    const rate = era.current==='2026'?div.rate2026:(monthRates[divKey]||div.rate2021);
   let html = '';
 
   if(div.salesAlert && era.current==='2021'){
@@ -824,8 +889,60 @@ function resetAll(){
   renderRecognition();
 }
 
+
+const monthData = {
+  'January':  { rate: 30, flagged: 9,  nps: 22, delay: '13 days', rateClass:'c-red',   delayClass:'c-red',   npsClass:'c-amber', divRates: { rnd:34, product:28, sales:22, marketing:9,  gna:8  } },
+  'February': { rate: 24, flagged: 7,  nps: 26, delay: '11 days', rateClass:'c-red',   delayClass:'c-red',   npsClass:'c-amber', divRates: { rnd:28, product:22, sales:18, marketing:8,  gna:6  } },
+  'March':    { rate: 18, flagged: 5,  nps: 31, delay: '9 days',  rateClass:'c-amber', delayClass:'c-amber', npsClass:'c-amber', divRates: { rnd:21, product:17, sales:14, marketing:7,  gna:5  } },
+  'April':    { rate: 12, flagged: 3,  nps: 38, delay: '7 days',  rateClass:'c-amber', delayClass:'c-amber', npsClass:'c-green', divRates: { rnd:14, product:11, sales:10, marketing:6,  gna:4  } },
+  'May':      { rate: 8,  flagged: 2,  nps: 48, delay: '5 days',  rateClass:'c-amber', delayClass:'c-amber', npsClass:'c-green', divRates: { rnd:9,  product:7,  sales:8,  marketing:5,  gna:3  } },
+  'June':     { rate: 4,  flagged: 0,  nps: 61, delay: '3.7 hrs', rateClass:'c-green', delayClass:'c-green', npsClass:'c-green', divRates: { rnd:4,  product:3,  sales:4,  marketing:3,  gna:2  } },
+};
+
+const monthOrder = ['January','February','March','April','May','June'];
+let currentMonth = 'January';
+
+function barColor(r){ return r>=25?'#D85A30':r>=10?'#BA7517':'#639922'; }
+
+function renderTrendChart(){
+  const chart = document.getElementById('trend-chart');
+  const maxRate = 32;
+  chart.innerHTML = monthOrder.map(m=>{
+    const d = monthData[m];
+    const h = Math.max(4, Math.round((d.rate / maxRate) * 56));
+    const isCurrent = m === currentMonth;
+    return `<div class="trend-col" style="position:relative">
+      <div class="trend-bar-wrap">
+        <div class="trend-val">${d.rate}%</div>
+        <div class="trend-bar${isCurrent?' current':''}" style="height:${h}px;background:${barColor(d.rate)};cursor:pointer" onclick="setMonth('${m}')" title="${m}: ${d.rate}% decline rate"></div>
+      </div>
+      <div class="trend-month">${m.slice(0,3)}</div>
+    </div>`;
+  }).join('');
+}
+
+function setMonth(month){
+  currentMonth = month;
+  document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.month-btn').forEach(b=>{ if(b.textContent===month.slice(0,3)) b.classList.add('active'); });
+  const d = monthData[month];
+  document.getElementById('m-decline').textContent = d.rate+'%';
+  document.getElementById('m-decline').className = 'metric-val '+d.rateClass;
+  document.getElementById('m-decline-sub').textContent = month==='June'?'Target achieved. Down from 30% in January.':'Target: below 8%';
+  document.getElementById('m-flagged').textContent = d.flagged;
+  document.getElementById('m-flagged').className = 'metric-val '+(d.flagged===0?'c-green':d.flagged<=3?'c-amber':'c-red');
+  document.getElementById('m-nps').textContent = d.nps;
+  document.getElementById('m-nps').className = 'metric-val '+d.npsClass;
+  document.getElementById('m-delay').textContent = d.delay;
+  document.getElementById('m-delay').className = 'metric-val '+d.delayClass;
+  renderTrendChart();
+  if(currentDiv) drillDiv(currentDiv.id);
+  else renderDivGrid();
+}
+
 renderDivGrid();
 updateBreadcrumb();
+renderTrendChart();
 </script>
 </body>
 </html>
